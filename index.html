@@ -7,16 +7,24 @@ output{display:block;color:var(--accent);font-size:22px;font-weight:600;font-var
 </style></head>
 <body><header><span class="eyebrow">CARBON · RAMAN LAB</span><h1>从片层弯曲，到 G 峰变化</h1></header>
 <main><aside><h2>参数设置</h2>
+<div id="tube-controls" hidden>
+<label for="cnt-type">管型</label><select id="cnt-type"><option value="semi">半导体管</option><option value="metal">金属管</option></select>
+<label for="cnt-d">管径 d / nm</label><input type="number" id="cnt-d" min="0" step="any" value="1.50">
+<input type="range" id="cnt-slider" aria-label="调节碳纳米管直径" min="0.95" max="2.62" step="0.01" value="1.50">
+<div class="range-label"><span id="cnt-low">0.95 nm</span><span id="cnt-high">2.62 nm</span></div>
+<p id="cnt-message" role="status" class="hint"></p>
+</div><div id="span-controls">
 <label for="law">单轴拉伸晶向 · GGA/PBE</label><select id="law"><option value="zigzag">锯齿方向（n,0）</option><option value="armchair">扶手椅方向（n,n）</option></select>
-<label for="length-slider">片层长度 <output id="length-value" for="length-slider">10.0 nm</output></label>
-<input id="length-slider" type="range" min="0.1" max="30" step="0.1" value="10" aria-label="片层长度滑块">
+<label for="length-slider">片层长度 <output id="length-value" for="length-slider">1.0 nm</output></label>
+<input id="length-slider" type="range" min="0.1" max="30" step="0.1" value="1" aria-label="片层长度滑块">
 <div class="range-label"><span>0.1 nm</span><span id="length-limit">30 nm</span></div>
 <div class="presets" aria-label="常用片层长度"><button type="button" data-length="1">1 nm</button><button type="button" data-length="2">2 nm</button><button type="button" data-length="5">5 nm</button><button type="button" data-length="10">10 nm</button></div>
 <label for="slider">弯曲曲率 <output id="curvature-value" for="slider">0.04000 nm⁻¹</output></label>
 <input id="slider" type="range" min="0" max="1000" step="0.1" value="828" aria-label="调节曲率">
 <div class="range-label"><span>平面 0</span><span id="limit"></span></div>
+<label for="tube-diameter">等曲率管径 d / nm（κ = 2/d）</label><input id="tube-diameter" type="number" min="0" step="any" placeholder="例如 50">
 <p class="hint">固定跨度圆弧，锯齿方向应变 0–20%，扶手椅方向 0–18%。</p><p id="error" role="alert"></p>
-<details class="precision"><summary>精确输入数值</summary><label for="length">长度 / nm</label><input id="length" type="number" min="0.1" max="1000" step="0.1" value="10"><label for="curvature">曲率 / nm⁻¹</label><input id="curvature" type="number" min="0" step="0.0001" value="0.04"><label for="tube-diameter">等曲率管径 d / nm（κ = 2/d）</label><input id="tube-diameter" type="number" min="0" step="any" placeholder="例如 50"></details>
+<details class="precision"><summary>精确输入数值</summary><label for="length">长度 / nm</label><input id="length" type="number" min="0.1" max="1000" step="0.1" value="1"><label for="curvature">曲率 / nm⁻¹</label><input id="curvature" type="number" min="0" step="0.0001" value="0.04"></details>
 <details class="advanced"><summary>高级设置与尺寸比较</summary>
 <div class="divider"></div><h2>单轴应变</h2>
 
@@ -25,7 +33,7 @@ output{display:block;color:var(--accent);font-size:22px;font-weight:600;font-var
 <div class="divider"></div><h2>长度比较</h2><label for="lengths">比较长度（nm，用逗号分隔）</label><input id="lengths" value="1, 2, 5, 10"><button id="apply">更新比较</button><p id="list-error" role="alert"></p>
 <label for="mode">横轴范围</label><select id="mode"><option value="full">各长度延伸到所选晶向的应变上限</option><option value="common">所有长度的共同拉曼范围</option></select>
 </details><div class="divider"></div><button class="primary" id="export">导出比较曲线 CSV</button><button id="snapshot">导出当前计算 JSON</button><button id="svgexport">导出曲线 SVG</button><p id="export-status" aria-live="polite" class="hint"></p>
-<details><summary>固定的拉曼参数</summary><p>零应变峰位：1580 cm⁻¹<br>原始频移 fⱼ = aⱼe + bⱼe²。扣除两支共同频移后，Δω₊ = (f₊ − f₋)/2，Δω₋ = −Δω₊。局部系数 k 为 Δω 对 e 的导数。<br>两分量等强，各自 FWHM = 12 cm⁻¹。<br>表观参数由所选窗口内的零基线、等权重单峰数值拟合得到。</p></details></aside>
+<details><summary>固定的拉曼参数</summary><p>G⁺：ω₊ = 1582 − 14.9/d² + 24.9/d；d = 2/κ，以 nm 计。平直极限为 1582 cm⁻¹。<br>G⁻：ω₋ = 1580 + (f₋ − f₊)/2，fⱼ = aⱼe + bⱼe²。<br>G⁺ 峰高为 1，G⁻ 分量峰高由总谱峰顶比 0.3 反算；目标不可达时以分量峰高比 0.3 绘制参考谱，G⁺ FWHM 为 12 cm⁻¹，G⁻ FWHM 取 79/d cm⁻¹（d 以 nm 计）。<br>表观参数由所选窗口内的零基线、等权重单峰数值拟合得到。</p></details></div></aside>
 <section class="workspace"><section class="bending-view" aria-labelledby="bending-title">
 <div class="section-head"><h2 id="bending-title">片层形状与 G 峰</h2></div>
 <div class="bending-grid"><div><svg id="sheet-shape" role="img" aria-label="石墨烯六边形蜂窝片层的弯曲示意图"></svg><p id="shape-info" class="hint"></p></div><div><svg id="shape-spectrum" role="img" aria-label="当前G峰与同尺寸零应变谱对照"></svg><p id="shape-shift" class="hint" aria-live="polite"></p></div></div>
@@ -36,7 +44,7 @@ output{display:block;color:var(--accent);font-size:22px;font-weight:600;font-var
 <details class="spectrum" open><summary id="spectrum-title">当前片层：应变谱与单峰拟合</summary><svg id="spectrum-chart" role="img" aria-label="应变谱及其单峰拟合"></svg><p id="spectrum-note" class="hint">绿色为叠加谱，深色虚线为单洛伦兹拟合。</p></details>
 <details class="method"><summary>公式、校准条件、适用边界与参考文献</summary>
 <div class="formulas"><p>e = 100[asin(κL₀/2)/(κL₀/2) − 1]，κ=0 时 e=0</p>
-<p>I(ω,e) = Σⱼ 1/[1+4(ω−1580−Δωⱼ)²/12²]，j 为 G⁺、G⁻。</p></div>
+<p>I(ω) = Σⱼ Aⱼ/[1+4(ω−ωⱼ)²/Γⱼ²]，A₊ = 1，A₋ 按总谱峰顶比求得。</p></div>
 <p>以初始片层长度 L₀ 为固定跨度，将片层形状近似为圆弧。假设初始片层无应变、弯曲过程中端点间距不变，并以弧长相对于初始跨度的伸长率表征平均单轴拉伸应变。L₀ 的单位为 nm，曲率 κ 的单位为 nm⁻¹，e 为应变的百分数数值，例如 e=0.5 对应 0.5%。管径按 κ=2/d 换算。该几何关系适用于固定跨度下的伸长弯曲，不适用于一般的自由弯曲。</p>
 
 
@@ -44,9 +52,20 @@ output{display:block;color:var(--accent);font-size:22px;font-weight:600;font-var
 <p>单洛伦兹拟合采用 A/[1+(2(ω−ωfit)/Γfit)²]，基线固定为零，各采样点等权。默认拟合范围为 700–1900 cm⁻¹，采样间隔为 1 cm⁻¹。ωfit 和 Γfit 分别为拟合峰位与拟合 FWHM；归一化均方根误差 NRMSE 以谱峰高度为归一化基准。拟合参数表征整段谱线的单峰近似，可与直接谱读数存在差异。</p>
 
 
-<p>理论参数来自 Kalosakas 等表 5、6，e 按百分数取值。原始频移的局部斜率为：锯齿方向 k₊ = −14.66 + 0.60e，k₋ = −35.40 + 0.024e；扶手椅方向 k₊ = −16.94 + 0.32e，k₋ = −35.86 + 0.78e（cm⁻¹/%）。计算时从每支原始频移中扣除两支的平均值，包括二次项的共同贡献。工具取锯齿方向 0–20%、扶手椅方向 0–18%。高应变下固定分量线宽属于模拟假设。原文的零应变 GGA/PBE 频率为 1557 cm⁻¹；这里保留其分裂量，两支峰位的中点固定在 1580 cm⁻¹。每支峰的半高全宽取 12 cm⁻¹。当分量间距大于 12/√3 cm⁻¹ 时，分别报告 G⁺ 和 G⁻ 的峰位与分量全宽。</p><ol><li><a href="https://doi.org/10.3390/ma15010067">Kalosakas 等，式（3）及表 5、6</a>。</li><li><a href="https://doi.org/10.1103/PhysRevB.79.205433" target="_blank" rel="noopener">Mohiuddin et al., PRB 79, 205433 (2009)</a>：G⁺、G⁻ 分量线宽的实验依据。</li>
-</ol></details></section></main><footer>· 模型计算，非实验标定 ·</footer><script>(function(root){'use strict';
-const P={center:1580, componentFWHM:12};
+<p>理论参数来自 Kalosakas 等表 5、6，e 按百分数取值。原始频移的局部斜率为：锯齿方向 k₊ = −14.66 + 0.60e，k₋ = −35.40 + 0.024e；扶手椅方向 k₊ = −16.94 + 0.32e，k₋ = −35.86 + 0.78e（cm⁻¹/%）。G⁻ 使用上述应变频移扣除共同项后的低频分量。工具取锯齿方向 0–20%、扶手椅方向 0–18%。原文的零应变 GGA/PBE 频率为 1557 cm⁻¹；G⁻ 的零应变基准取 1580 cm⁻¹。G⁺ 单独按 Telg 等的半导体单壁管径经验式计算，两种关系的组合未经联合标定。G⁺ 半高全宽取 12 cm⁻¹。G⁻ 仅计近电中性金属管的电子–声子耦合线宽 79/d，忽略其他展宽。κ = 0 时该项为零，平直参考谱仅绘制有限宽度的 G⁺。G⁺ 峰位取自半导体管，当前组合用于比较不同参数对谱形的影响。当加权总谱出现两个局部极大值时，分别报告 G⁺ 和 G⁻ 的峰位与分量全宽。</p><ol><li><a href="https://doi.org/10.1021/nn2044356">Telg 等，半导体单壁管 G⁺ 的管径关系</a>。</li><li><a href="https://doi.org/10.3390/ma15010067">Kalosakas 等，式（3）及表 5、6</a>。</li><li><a href="https://doi.org/10.1103/PhysRevB.79.205433" target="_blank" rel="noopener">Mohiuddin et al., PRB 79, 205433 (2009)</a>：单轴应变下的 G 峰分裂。</li>
+<li>Jorio 等测量了 62 根孤立单壁碳纳米管，约 90% 的管子满足 0.1 &lt; I(G⁻)/I(G⁺) &lt; 0.3。本模型取该区间的上限 0.3 作为叠加总谱的目标峰顶比。<a href="https://doi.org/10.1103/PhysRevB.65.155412">G-band resonant Raman study of 62 isolated single-wall carbon nanotubes，Phys. Rev. B 65, 155412 (2002)</a>。</li><li><a href="https://www-g.eng.cam.ac.uk/nms/publications/pdf/Lazzeri_PRB2006.pdf#page=4">Lazzeri 等，金属单壁管的电子–声子耦合线宽</a>。</li></ol></details></section>
+<section id="tube-results" hidden aria-labelledby="cnt-heading">
+<div class="bending-view"><h2 id="cnt-heading">单壁碳纳米管 · G 峰间距</h2>
+<div class="metrics" aria-live="polite">
+<article><span>G⁺ − G⁻ 峰间距</span><strong id="cnt-gap">—</strong><small>cm⁻¹</small></article>
+<article><span>管壁周长</span><strong id="cnt-perimeter">—</strong><small>nm</small></article>
+<article><span>周向曲率</span><strong id="cnt-curvature">—</strong><small>nm⁻¹</small></article>
+</div><p id="cnt-peaks" class="status"></p>
+<details class="method"><summary>公式与实验范围</summary>
+<p>P = πd，κ = 2/d。峰间距 Δω = C/d²，G⁺ ≈ 1591 cm⁻¹，G⁻ ≈ 1591 − Δω。管径 d 以 nm 计。半导体管 C = 47.7，金属管 C = 79.5，单位均为 cm⁻¹·nm²。</p>
+<p>Jorio 等测量了 62 根孤立单壁碳纳米管，管径为 0.95–2.62 nm。这里按实验拟合关系估算分量中心间距。<a href="https://doi.org/10.1103/PhysRevB.65.155412">原始论文</a></p>
+</details></div></section></main><footer>· 模型计算，非实验标定 ·</footer><script>(function(root){'use strict';
+const P={center:1580, epcCoefficient:79, plusFWHM:12, targetPeakRatio:0.3, referenceWeight:0.3};
 const bulkCenter=P.center, QMAX=.48335979345283453, cache=new Map();
 const defaults={window:'full',measure:'direct',law:'zigzag'};
 function remember(map,key,value,limit){if(map.size>=limit)map.delete(map.keys().next().value);map.set(key,value);return value;}
@@ -69,7 +88,7 @@ const laws = {
     armchair: calibration(18, [-16.94, 0.16], [-35.86, 0.39])
 };
 function response(options = defaults) { return laws[options.law || defaults.law]; }
-function branches(e, options = defaults) {
+function branches(e, options, k) {
     const law = response(options);
     if (!law || !Number.isFinite(e) || e < 0 || e > law.limit + 1e-8)
         throw Error('应变超出所选晶向的计算范围');
@@ -77,30 +96,103 @@ function branches(e, options = defaults) {
     const quadratic = (law.plus[1] - law.minus[1]) / 2;
     const shift = e * (linear + quadratic * e);
     const slope = linear + 2 * quadratic * e;
-    return {plus: {shift, slope}, minus: {shift: -shift, slope: -slope}};
+    // Telg diameter fit for semiconducting tubes; reciprocal diameter is zero for a flat sheet.
+    const inverseDiameter = k/2;
+    const plusShift = 1582 - bulkCenter + inverseDiameter*(24.9-14.9*inverseDiameter);
+    return {plus: {shift:plusShift}, minus: {shift: -shift, slope: -slope}};
 }
-function profile(L, e, scenario, options = defaults, n = 1280) {
-    const {plus, minus} = branches(e, options);
-    const line = x => 1/(1+(2*(x-bulkCenter)/P.componentFWHM)**2);
-    return w => line(w-plus.shift) + line(w-minus.shift);
+function minusWidth(k) { return P.epcCoefficient*(k/2); }
+function profile(L, k, scenario, options = defaults, n = 1280) {
+    const {plus, minus} = branches(strain(k,L), options, k);
+    const line = (x,width) => 1/(1+(2*(x-bulkCenter)/width)**2);
+    const width=minusWidth(k);
+    if (width===0) return w=>line(w-plus.shift,P.plusFWHM);
+    const {weight}=peakCalibration(Math.abs(plus.shift-minus.shift),width);
+    return w => line(w-plus.shift,P.plusFWHM) + weight*line(w-minus.shift,width);
+}
+// Between the component centres the total slope is the difference of two
+// positive terms. Each term reaches its maximum at halfWidth / sqrt(3).
+function dualMaxima(d, ratio, width) {
+    if (d === 0) return null;
+    const hp=P.plusFWHM/2, hm=width/2;
+    const slope=(x,h)=>x*h*h/(h*h+x*x)**2;
+    function bounds(a,b,h) {
+        const x=Math.min(b, Math.max(a,h/Math.sqrt(3)));
+        return [Math.min(slope(a,h),slope(b,h)), slope(x,h)];
+    }
+    const derivative=x=>slope(d-x,hp)-ratio*slope(x,hm);
+    const maxima=[];
+    let previousX=0, previousSign=1;
+    function scan(lo,hi) {
+        const [pMin,pMax]=bounds(d-hi,d-lo,hp);
+        const [mMin,mMax]=bounds(lo,hi,hm);
+        if (pMin<=ratio*mMax && pMax>=ratio*mMin && hi-lo>1e-6) {
+            const mid=(lo+hi)/2;
+            scan(lo,mid); scan(mid,hi);
+            return;
+        }
+        const sign=Math.sign(derivative(hi));
+        if (!sign) return;
+        if (previousSign>0 && sign<0) {
+            let a=previousX,b=hi;
+            for(let i=0;i<40;i++){
+                const mid=(a+b)/2;
+                if(derivative(mid)>0) a=mid; else b=mid;
+            }
+            maxima.push((a+b)/2);
+        }
+        previousSign=sign; previousX=hi;
+    }
+    scan(0,d);
+    return maxima.length===2 ? maxima : null;
+}
+const peakCache = new Map();
+function peakCalibration(d,width) {
+    if (width===0) return {weight:0,maxima:null,matched:false,actualRatio:null};
+    const key=d+","+width;
+    if (peakCache.has(key)) return peakCache.get(key);
+    const target=P.targetPeakRatio;
+    const plus=x=>1/(1+((x-d)*2/P.plusFWHM)**2);
+    const minus=x=>1/(1+(x*2/width)**2);
+    const height=(x,w)=>plus(x)+w*minus(x);
+    function result(weight,maxima,matched) {
+        const actualRatio=maxima ? height(maxima[0],weight)/height(maxima[1],weight) : null;
+        return remember(peakCache,key,{weight,maxima,matched,actualRatio},512);
+    }
+    // At stationary peaks the left/right height ratio increases with G- weight.
+    // The G+ tail alone gives a lower bound on that ratio.
+    if (plus(0)<target) {
+        let low=0, high=1;
+        for(let i=0;i<36;i++) {
+            const w=(low+high)/2;
+            const peaks=dualMaxima(d,w,width);
+            if (!peaks) { low=w; continue; }
+            const ratio=height(peaks[0],w)/height(peaks[1],w);
+            if (Math.abs(ratio-target)<1e-8) return result(w,peaks,true);
+            if (ratio>target) high=w;
+            else low=w;
+        }
+    }
+    return result(P.referenceWeight,dualMaxima(d,P.referenceWeight,width),false);
 }
 function fit(xs,raw){const ymax=Math.max(...raw),ys=raw.map(v=>v/ymax),y2=ys.reduce((a,v)=>a+v*v,0),mean=ys.reduce((a,v)=>a+v,0)/ys.length,variance=ys.reduce((a,v)=>a+(v-mean)**2,0),peak=xs[raw.indexOf(ymax)];function objective(p){const c=p[0],g=Math.exp(p[1]);if(c<xs[0]||c>xs.at(-1)||g<1||g>600)return {p,s:1e8,a:0};let dot=0,ll=0;for(let i=0;i<xs.length;i++){const l=1/(1+(2*(xs[i]-c)/g)**2);dot+=ys[i]*l;ll+=l*l;}return {p,s:Math.max(0,y2-dot*dot/ll),a:dot/ll};}let best;for(const g of [20,80,160]){let v=[[peak,Math.log(g)],[peak+2,Math.log(g)],[peak,Math.log(g)+.15]].map(objective);for(let it=0;it<110;it++){v.sort((a,b)=>a.s-b.s);const mid=v[0].p.map((x,j)=>(x+v[1].p[j])/2),r=objective(mid.map((x,j)=>2*x-v[2].p[j]));if(r.s<v[0].s){const ex=objective(mid.map((x,j)=>x+2*(r.p[j]-x)));v[2]=ex.s<r.s?ex:r;}else if(r.s<v[1].s)v[2]=r;else{const outside=r.s<v[2].s,co=objective(mid.map((x,j)=>x+.5*((outside?r:v[2]).p[j]-x)));if(co.s<(outside?r.s:v[2].s))v[2]=co;else for(let j=1;j<3;j++)v[j]=objective(v[j].p.map((x,k)=>(x+v[0].p[k])/2));}}v.sort((a,b)=>a.s-b.s);if(!best||v[0].s<best.s)best=v[0];}let peaks=0;for(let i=1;i<ys.length-1;i++)if(ys[i]>.1&&ys[i]>ys[i-1]&&ys[i]>=ys[i+1])peaks++;return {center:best.p[0],width:Math.exp(best.p[1]),amplitude:best.a*ymax,nrmse:100*Math.sqrt(best.s/xs.length),r2:1-best.s/variance,peaks};}
 function directMetrics(fn){const xs=[],ys=[];for(let w=700;w<=2100;w+=.1){xs.push(w);ys.push(fn(w));}const max=Math.max(...ys),j=ys.indexOf(max),h=max/2,cross=[];for(let i=0;i<ys.length-1;i++)if((ys[i]>=h)!==(ys[i+1]>=h))cross.push(xs[i]+(h-ys[i])*.1/(ys[i+1]-ys[i]));let peak=xs[j];if(j>0&&j<ys.length-1)peak+=.05*(ys[j-1]-ys[j+1])/(ys[j-1]-2*ys[j]+ys[j+1]);const left=cross.filter(x=>x<peak),right=cross.filter(x=>x>peak);return {directCenter:peak,directWidth:left.length&&right.length?Math.min(...right)-Math.max(...left):NaN,crossings:cross.length};}
-function calculate(k,L,o=defaults,s='strain',n=1280){o={...defaults,...o};const e=strain(k,L);if(!Number.isFinite(e)||e>response(o).limit+1e-8||k<0||L<=0)throw Error('应变超出所选频移模型范围');const key=[k,L,o.window,o.measure,o.law,s,n].join();if(cache.has(key))return cache.get(key);const branch = branches(e,o);
+function calculate(k,L,o=defaults,s='strain',n=1280){o={...defaults,...o};const e=strain(k,L);if(!Number.isFinite(e)||e>response(o).limit+1e-8||k<0||L<=0)throw Error('应变超出所选频移模型范围');const key=[k,L,o.window,o.measure,o.law,s,n].join();if(cache.has(key))return cache.get(key);const branch = branches(e,o,k);
 const separation = Math.abs(branch.plus.shift - branch.minus.shift);
-if (separation > P.componentFWHM / Math.sqrt(3)) {
+const {weight,maxima,matched,actualRatio}=peakCalibration(separation,minusWidth(k));
+if (maxima) {
     return remember(cache, key, {
-        k, L, e, radius: k ? 1/k : Infinity, scenario: s, split: true, separation,
+        k, L, e, radius: k ? 1/k : Infinity, scenario: s, split: true, weight,matched,actualRatio,separation, maxima: maxima.map(x=>bulkCenter+branch.minus.shift+Math.sign(branch.plus.shift-branch.minus.shift)*x),
         plusCenter: bulkCenter + branch.plus.shift, minusCenter: bulkCenter + branch.minus.shift,
-        kernel: P.componentFWHM
+        plusFWHM:P.plusFWHM, minusFWHM:minusWidth(k)
     }, 512);
 }
-const fn=profile(L,e,s,o,n),lo=o.window==='legacy'?1510:o.window==='wide'?1400:700,hi=o.window==='legacy'?1620:o.window==='wide'?1700:1900,x=[],y=[];for(let w=lo;w<=hi;w+=1){x.push(w);y.push(fn(w));}const fitted=fit(x,y),direct=directMetrics(fn);const r={k,L,e,scenario:s,lo,hi,radius:k?1/k:Infinity,...fitted,...direct,fitCenter:fitted.center,fitWidth:fitted.width,kernel:P.componentFWHM,center:o.measure==='fit'?fitted.center:direct.directCenter,width:o.measure==='fit'?fitted.width:direct.directWidth};
+const fn=profile(L,k,s,o,n),lo=o.window==='legacy'?1510:o.window==='wide'?1400:700,hi=o.window==='legacy'?1620:o.window==='wide'?1700:1900,x=[],y=[];for(let w=lo;w<=hi;w+=1){x.push(w);y.push(fn(w));}const fitted=fit(x,y),direct=directMetrics(fn);const r={k,L,e,plusCenter:bulkCenter+branch.plus.shift,minusCenter:bulkCenter+branch.minus.shift,separation,weight,matched,actualRatio,scenario:s,lo,hi,radius:k?1/k:Infinity,...fitted,...direct,fitCenter:fitted.center,fitWidth:fitted.width,plusFWHM:P.plusFWHM,minusFWHM:minusWidth(k),center:o.measure==='fit'?fitted.center:direct.directCenter,width:o.measure==='fit'?fitted.width:direct.directWidth};
 return remember(cache,key,r,512);}
 const api={branches,response,parameters:P,bulkCenter,QMAX,defaults,strain,profile,fit,calculate};root.Raman=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
 </script><script>
-(()=>{'use strict';const $=id=>document.getElementById(id),M=Raman,NS='http://www.w3.org/2000/svg',palette=['#12877f','#2563b5','#8854ac','#c56928','#9c4261','#60812d'],names={strain:'单轴应变'},colors={strain:'#12877f'};let state={law:"zigzag",L:7.5,k:M.QMAX/7.5*.785,lengths:[1,2,5,10],mode:'common',scenario:'strain',window:'full',measure:'direct'},curves=[],ticket=0;
+(()=>{'use strict';const $=id=>document.getElementById(id),M=Raman,NS='http://www.w3.org/2000/svg',palette=['#12877f','#2563b5','#8854ac','#c56928','#9c4261','#60812d'],names={strain:'单轴应变'},colors={strain:'#12877f'};let state={law:"zigzag",L:1,k:M.QMAX/7.5*.785,lengths:[1,2,5,10],mode:'common',scenario:'strain',window:'full',measure:'direct'},curves=[],ticket=0;
 const fmt=(v,n=3)=>Number.isFinite(v)?v.toFixed(n):'∞';
 function el(tag,a={},text){const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(a))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e;}
 function frame(id,xmax,ymin,ymax,xlabel,ylabel,xmin=0){const svg=$(id),w=Math.max(300,svg.clientWidth||480),h=280,l=60,r=w-15,t=25,b=230,x=v=>l+(v-xmin)/(xmax-xmin)*(r-l),y=v=>b-(v-ymin)/(ymax-ymin)*(b-t);svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+w+' '+h);for(let i=0;i<=4;i++){const v=ymin+(ymax-ymin)*i/4;svg.append(el('line',{x1:l,x2:r,y1:y(v),y2:y(v),class:'grid'}),el('text',{x:l-6,y:y(v)+4,'text-anchor':'end'},fmt(v,1)),el('text',{x:x(xmin+(xmax-xmin)*i/4),y:b+20,'text-anchor':'middle'},Number((xmin+(xmax-xmin)*i/4).toPrecision(4))));}svg.append(el('text',{x:l,y:14},ylabel),el('text',{x:(l+r)/2,y:273,'text-anchor':'middle'},xlabel));return{svg,x,y};}
@@ -166,18 +258,18 @@ $('shape-info').textContent='弧长 '+fmt(arc,4)+' nm · 实际拱高 '+fmt(sag,
 }
 
 function drawShapeSpectrum(r){
-const z=M.calculate(0,state.L,state,state.scenario),fn=M.profile(state.L,r.e,state.scenario,state),zero=M.profile(state.L,0,state.scenario,state),pts=[],ref=[];
-const chartLo=Math.min(1400,Math.floor((M.bulkCenter+M.branches(r.e,state).minus.shift-80)/50)*50);for(let x=chartLo;x<=1700;x+=.5){pts.push([x,fn(x)]);ref.push([x,zero(x)]);}
-const max=Math.max(...pts.map(p=>p[1]),...ref.map(p=>p[1])),f=frame('shape-spectrum',1700,0,1.1,'拉曼位移 / cm⁻¹','G 峰：当前与零应变对照',chartLo);
+const z=M.calculate(0,state.L,state,state.scenario),fn=M.profile(state.L,r.k,state.scenario,state),zero=M.profile(state.L,0,state.scenario,state),pts=[],ref=[];
+const chartLo=Math.min(1400,Math.floor((M.bulkCenter+M.branches(r.e,state,r.k).minus.shift-80)/50)*50);const chartHi=Math.max(1700,Math.ceil((M.bulkCenter+M.branches(r.e,state,r.k).plus.shift+80)/50)*50);for(let x=chartLo;x<=chartHi;x+=.5){pts.push([x,fn(x)]);ref.push([x,zero(x)]);}
+const max=Math.max(...pts.map(p=>p[1]),...ref.map(p=>p[1])),f=frame('shape-spectrum',chartHi,0,1.1,'拉曼位移 / cm⁻¹','G 峰：当前与零应变对照',chartLo);
 path(f,ref.map(p=>[p[0],p[1]/max]),'#9ca6ab','5 4');path(f,pts.map(p=>[p[0],p[1]/max]),'#12877f');
 $('shape-shift').textContent=(state.measure==='formula'?'拟合近似式：':state.measure==='fit'?'单峰拟合：':'直接谱读数：')+'峰位变化 '+fmt(r.center-z.center,2)+' cm⁻¹ · FWHM 变化 '+fmt(r.width-z.width,2)+' cm⁻¹';
 }
 
 
 function drawSplitSpectrum(id, r) {
-    const margin = 4 * r.kernel;
-    const low = r.minusCenter - margin, high = r.plusCenter + margin;
-    const intensity = M.profile(r.L, r.e, r.scenario, state);
+    const margin = 4 * Math.max(r.plusFWHM,r.minusFWHM);
+    const low = r.minusCenter < r.plusCenter ? r.minusCenter-margin : r.plusCenter-margin, high = Math.max(r.plusCenter,r.minusCenter)+margin;
+    const intensity = M.profile(r.L, r.k, r.scenario, state);
     const points = [];
     let peak = 0;
     const intervals = 2 * Math.ceil((high - low) / 0.5);
@@ -189,39 +281,33 @@ function drawSplitSpectrum(id, r) {
     }
     const f = frame(id, high, 0, 1.1 * peak, '拉曼位移 / cm⁻¹', '总谱强度', low);
     path(f, points, '#12877f');
-    const middle = intervals / 2;
-    let left = middle, right = middle;
-    for (let i = 0; i < middle; i++) {
-        if (points[i][1] > points[left][1]) left = i;
-        const j = intervals - i;
-        if (points[j][1] > points[right][1]) right = j;
-    }
-    const close = f.x(points[right][0]) - f.x(points[left][0]) < 32;
-    for (const [index, label, side] of [[left, 'G⁻', -1], [right, 'G⁺', 1]]) {
-        const [x, y] = points[index];
+    const [left, right] = r.maxima;
+    const close = Math.abs(f.x(right) - f.x(left)) < 32;
+    for (const [x, label, side] of [[left, 'G⁻', -1], [right, 'G⁺', 1]]) {
+        const y = intensity(x);
         const anchor = close ? (side < 0 ? 'end' : 'start') : 'middle';
         f.svg.append(el('text', {x: f.x(x) + (close ? side * 2 : 0),
-            y: f.y(y) - 6, 'text-anchor': anchor, 'font-weight': 'bold'}, label));
+            y: f.y(y) - 6, 'text-anchor': anchor, 'font-weight': 'bold'}, label+' '+fmt(y,3)));
     }
 }
 function drawComponentSpectra(r) {
-    const low = r.minusCenter - 4 * r.kernel, high = r.plusCenter + 4 * r.kernel;
+    const low = Math.min(r.minusCenter,r.plusCenter) - 4 * r.minusFWHM, high = Math.max(r.minusCenter,r.plusCenter) + 4 * r.plusFWHM;
     const f = frame('spectrum-chart', high, 0, 1.12, '拉曼位移 / cm⁻¹', '分量强度', low);
-    const close = f.x(r.plusCenter) - f.x(r.minusCenter) < 32;
-    for (const [center, label, color, anchor] of [
-        [r.minusCenter, 'G⁻', '#c56928', 'end'],
-        [r.plusCenter, 'G⁺', '#12877f', 'start']
+    const close = Math.abs(f.x(r.plusCenter) - f.x(r.minusCenter)) < 32;
+    for (const [center, label, color, anchor, height, width] of [
+        [r.minusCenter, 'G⁻', '#c56928', 'end', r.weight,r.minusFWHM],
+        [r.plusCenter, 'G⁺', '#12877f', 'start', 1,r.plusFWHM]
     ]) {
         const points = [];
         for (let x = low; x < high; x += 0.25) {
-            points.push([x, 1 / (1 + (2 * (x - center) / r.kernel) ** 2)]);
+            points.push([x, height / (1 + (2 * (x - center) / width) ** 2)]);
         }
         path(f, points, color);
-        f.svg.append(el('text', {x: f.x(center), y: f.y(1) - 6,
+        f.svg.append(el('text', {x: f.x(center), y: f.y(height) - 6,
             'text-anchor': close ? anchor : 'middle', 'font-weight': 'bold'}, label));
     }
 }
-function syncControls(){$('length-slider').max=Math.max(30,state.L);$('length-slider').value=state.L;$('length-limit').textContent=fmt(Math.max(30,state.L),0)+' nm';$('length-value').textContent=fmt(state.L,1)+' nm';$('curvature-value').textContent=fmt(state.k,5)+' nm⁻¹';$('slider').setAttribute('aria-valuetext',fmt(state.k,5)+' nm⁻¹');document.querySelectorAll('[data-length]').forEach(b=>b.classList.toggle('active',+b.dataset.length===state.L));$('length').value=state.L;$('curvature').value=Number(state.k.toPrecision(12));$('slider').value=1000*state.k/curvatureScale();$('limit').textContent=M.response(state).limit+'%：'+fmt(curvatureScale(),5)+' nm⁻¹';$('tube-diameter').value=state.k?Number((2/state.k).toPrecision(12)):'';$('lengths').value=state.lengths.join(', ');$('mode').value=state.mode;}
+function syncControls(){$('length-slider').max=Math.max(30,state.L);$('length-slider').value=state.L;$('length-limit').textContent=fmt(Math.max(30,state.L),0)+' nm';$('length-value').textContent=fmt(state.L,1)+' nm';$('curvature-value').textContent=fmt(state.k,5)+' nm⁻¹';$('slider').setAttribute('aria-valuetext',fmt(state.k,5)+' nm⁻¹');document.querySelectorAll('[data-length]').forEach(b=>b.classList.toggle('active',+b.dataset.length===state.L));$('length').value=state.L;$('curvature').value=Number(state.k.toPrecision(12));$('slider').value=1000*state.k/curvatureScale();$('limit').textContent=M.response(state).limit+'%：'+fmt(curvatureScale(),5)+' nm⁻¹';$('tube-diameter').placeholder=state.k?'输入管径':'∞（平直）';$('tube-diameter').value=state.k?Number((2/state.k).toPrecision(12)):'';$('lengths').value=state.lengths.join(', ');$('mode').value=state.mode;}
 function sync(){syncControls();drawBend();}
 function current(){
 const outside = exceedsRange();
@@ -239,10 +325,8 @@ if (outside) {
     return;
 }
 $('error').textContent = '';
-$('center-label').textContent=state.measure==='formula'?'预测单峰拟合峰位':state.measure==='fit'?'单洛伦兹拟合峰位':'原始谱最大值';$('width-label').textContent=state.measure==='formula'?'预测单峰拟合 FWHM':state.measure==='fit'?'单洛伦兹拟合 FWHM':'原始谱直接 FWHM';const r=M.calculate(state.k,state.L,state,state.scenario);const branch = M.branches(r.e, state);
-$('branch-values').textContent = ['plus','minus'].map((key,i) =>
-    (i ? 'G⁻' : 'G⁺') + '：k = ' + fmt(branch[key].slope,2) + ' cm⁻¹/%，Δω = ' + fmt(branch[key].shift,2) + ' cm⁻¹'
-).join('　｜　');
+$('center-label').textContent=state.measure==='formula'?'预测单峰拟合峰位':state.measure==='fit'?'单洛伦兹拟合峰位':'原始谱最大值';$('width-label').textContent=state.measure==='formula'?'预测单峰拟合 FWHM':state.measure==='fit'?'单洛伦兹拟合 FWHM':'原始谱直接 FWHM';const r=M.calculate(state.k,state.L,state,state.scenario);const branch = M.branches(r.e, state,r.k);
+$('branch-values').textContent = 'G⁺（半导体管径经验式） '+fmt(r.plusCenter,2)+' cm⁻¹　｜　G⁻（固定跨度应变） '+fmt(r.minusCenter,2)+' cm⁻¹　｜　G⁻ 半高全宽（Lazzeri，近电中性金属管电子–声子耦合项）Γ = 79/d = '+fmt(r.minusFWHM,2)+' cm⁻¹';
 $('spectrum-title').textContent = r.split ? '当前片层：G⁻ 与 G⁺ 分量谱' : '当前片层：应变谱与单峰拟合';
 $('spectrum-note').textContent = r.split ? '橙色为 G⁻，绿色为 G⁺。' : '绿色为叠加谱，深色虚线为单洛伦兹拟合。';
 $('shape-spectrum').setAttribute('aria-label', r.split ? 'G⁺ 与 G⁻ 的叠加谱' : '当前谱与零应变对照');
@@ -255,23 +339,25 @@ if (r.split) {
     $('center-label').textContent = '峰位（G⁺ / G⁻）';
     $('center').textContent = fmt(r.plusCenter,2)+' / '+fmt(r.minusCenter,2);
     $('width-label').textContent = 'FWHM（G⁺ / G⁻）';
-    $('width').textContent = fmt(r.kernel,2)+' / '+fmt(r.kernel,2);
+    $('width').textContent = fmt(r.plusFWHM,2)+' / '+fmt(r.minusFWHM,2);
     $('shape-shift').textContent = '双峰叠加谱 · 两分量中心间距 '+fmt(r.separation,2)+' cm⁻¹';
-    $('status').textContent = '双峰区 · 分量线宽固定为 '+fmt(r.kernel,2)+' cm⁻¹';
+    $('status').textContent = '双峰区 · 分量 FWHM（G⁺ / G⁻） '+fmt(r.plusFWHM,2)+' / '+fmt(r.minusFWHM,2)+' cm⁻¹';
+    $('shape-shift').textContent += (r.matched ? ' · ' : ' · 仅供参考 · ')+'总谱峰顶比 '+fmt(r.actualRatio,3);
     drawSplitSpectrum('shape-spectrum', r);
     drawComponentSpectra(r);
     return;
 }
-$('strain').textContent=fmt(r.e,4)+'%';$('radius').textContent='半径 R = '+fmt(r.radius)+' nm';$('center').textContent=fmt(r.center);$('width').textContent=fmt(r.width);$('status').textContent=names[state.scenario]+' · 分量 FWHM='+fmt(r.kernel,2)+' cm⁻¹；单峰拟合 R²='+fmt(r.r2,4)+'，归一化 RMSE='+fmt(r.nrmse,2)+'%。'+(r.peaks>1?'原始谱出现多个极大值，单峰仅为表观描述。':'');$('status').className='status warn';
+$('strain').textContent=fmt(r.e,4)+'%';$('radius').textContent='半径 R = '+fmt(r.radius)+' nm';$('center').textContent=fmt(r.center);$('width').textContent=fmt(r.width);$('status').textContent=names[state.scenario]+' · 分量 FWHM（G⁺ / G⁻） '+fmt(r.plusFWHM,2)+' / '+fmt(r.minusFWHM,2)+' cm⁻¹；单峰拟合 R²='+fmt(r.r2,4)+'，归一化 RMSE='+fmt(r.nrmse,2)+'%。'+(r.peaks>1?'原始谱出现多个极大值，单峰仅为表观描述。':'');$('status').className='status warn';
 drawShapeSpectrum(r);
+$('shape-shift').textContent+=' · 仅供参考（总谱只有一个峰顶）';
 const f=frame('spectrum-chart',r.hi,0,1.15,'拉曼位移 / cm⁻¹','各谱独立归一化强度',r.lo);
-for(const s of Object.keys(names)){const fn=M.profile(state.L,r.e,s,state),pts=[];for(let x=r.lo;x<=r.hi;x+=.5)pts.push([x,fn(x)]);const max=Math.max(...pts.map(p=>p[1]));path(f,pts.map(p=>[p[0],p[1]/max]),colors[s]);if(s===state.scenario)path(f,pts.map(p=>[p[0],r.amplitude/(1+(2*(p[0]-r.fitCenter)/r.fitWidth)**2)/max]),'#27383e','5 4');}}
+for(const s of Object.keys(names)){const fn=M.profile(state.L,r.k,s,state),pts=[];for(let x=r.lo;x<=r.hi;x+=.5)pts.push([x,fn(x)]);const max=Math.max(...pts.map(p=>p[1]));path(f,pts.map(p=>[p[0],p[1]/max]),colors[s]);if(s===state.scenario)path(f,pts.map(p=>[p[0],r.amplitude/(1+(2*(p[0]-r.fitCenter)/r.fitWidth)**2)/max]),'#27383e','5 4');}}
 function draw(){if(!curves.length)return;const xmax=Math.max(...curves.map(c=>c.data.at(-1).k));for(const [id,key,label]of [['peak-chart','center','峰位 / cm⁻¹'],['width-chart','width','FWHM / cm⁻¹']]){const series=[];
     for(const [i,c] of curves.entries()){
         const single=c.data.filter(r=>!r.split), split=c.data.filter(r=>r.split);
         series.push([single.map(r=>[r.k,r[key]]),palette[i],'']);
         for(const [branch,dash] of [['plusCenter','6 3'],['minusCenter','2 3']]){
-            series.push([split.map(r=>[r.k,key==='center'?r[branch]:r.kernel]),palette[i],dash]);
+            series.push([split.map(r=>[r.k,key==='center'?r[branch]:r[branch==='plusCenter'?'plusFWHM':'minusFWHM']]),palette[i],dash]);
         }
     }
     const vals=series.flatMap(([points])=>points.map(p=>p[1]));
@@ -309,9 +395,36 @@ $('law').onchange = () => {
 for(const id of ['mode','window','measure'])$(id).onchange=()=>{const v=$(id).value;if(id==='eta'&&(!v||+v<.5||+v>2)){ $('error').textContent='η 请输入 0.5–2。';return;}state[id]=v;if(state.measure==='formula'){state.window='legacy';$('window').value='legacy';}$('window').disabled=state.measure==='formula';$('error').textContent='';update();};
 $('apply').onclick=()=>{const vals=$('lengths').value.trim().split(/[,，\s]+/).map(Number),a=[...new Set(vals)].sort((a,b)=>a-b);if(!a.length||a.length>6||a.some(v=>!Number.isFinite(v)||v<.1||v>1000)){$('list-error').textContent='请输入 1–6 个长度，范围 0.1–1000 nm。';return;}state.lengths=a;$('list-error').textContent='';update();};
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-$('export').onclick=async()=>{if(!validate())return;$('export').disabled=true;const snapshot={...state,lengths:[...state.lengths]},lines=['scenario,length_nm,curvature_nm-1,strain_percent,selected_peak_cm-1,selected_FWHM_cm-1,NRMSE_percent,R2,fit_lo,fit_hi,component_FWHM,direct_peak,direct_FWHM,fit_peak,fit_FWHM,measure,shift_law,regime,Gplus_cm-1,Gminus_cm-1,Gplus_FWHM,Gminus_FWHM,separation_cm-1,shift_convention'];for(const L of snapshot.lengths){await new Promise(r=>setTimeout(r,0));const end=M.response(snapshot).qMax/(snapshot.mode==='common'?Math.max(...snapshot.lengths):L);for(const s of Object.keys(names))for(let i=0;i<=40;i++){if(i%4===0)await new Promise(r=>setTimeout(r,0));const k=end*i/40,r=M.calculate(k,L,snapshot,s);lines.push([s,L,k,M.strain(k,L),r.center,r.width,r.nrmse,r.r2,r.lo,r.hi,r.kernel,r.directCenter,r.directWidth,r.fitCenter,r.fitWidth,r.split?'components':snapshot.measure,snapshot.law,r.split?'split':'single',r.plusCenter,r.minusCenter,r.split?r.kernel:'',r.split?r.kernel:'',r.separation,'common_shift_removed'].join(','));}}download('raman-strain.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');$('export').disabled=false;$('export-status').textContent='已导出应变曲线';};
-$('snapshot').onclick=()=>download('raman-model-v3.json',JSON.stringify({model:'strain-only',state,geometry:{strain_percent:M.strain(state.k,state.L),equivalent_diameter_nm:state.k?2/state.k:null},raman_in_range:!exceedsRange(),results:exceedsRange()?[]:Object.keys(names).map(s=>M.calculate(state.k,state.L,state,s)),shiftConvention:'common_shift_removed',shiftLaw:M.response(state),parameters:M.parameters,bulkCenter:M.bulkCenter,assumptions:'Equal-strength Lorentzian branches, fixed component FWHM, fixed-span arc strain.'},null,2),'application/json');
-$('svgexport').onclick=async()=>{const button=$('svgexport');button.disabled=true;try{await trends();if(!curves.length)return;const svg=el('svg',{xmlns:NS,width:1000,height:430,viewBox:'0 0 1000 430'});svg.append(el('rect',{width:1000,height:430,fill:'white'}),el('style',{},'text{font:13px sans-serif;fill:#19323a}.grid{stroke:#ddd}.curve{fill:none;stroke-width:2.5}'),el('text',{x:20,y:25},names[state.scenario]+' · '+state.law+' · '+state.measure+' · '+state.window));['peak-chart','width-chart'].forEach((id,i)=>{const c=$(id).cloneNode(true);c.setAttribute('x',i*500);c.setAttribute('y',60);c.setAttribute('width',490);c.setAttribute('height',300);svg.append(c);});state.lengths.forEach((L,i)=>svg.append(el('text',{x:20+i*150,y:390,style:'fill:'+palette[i]},L+' nm')));svg.append(el('text',{x:20,y:419},'单峰区：实线；双峰区：长虚线 G⁺、短虚线 G⁻（分量宽度重合）'));download('raman-v2.svg',new XMLSerializer().serializeToString(svg),'image/svg+xml');}finally{button.disabled=false;}};
+$('export').onclick=async()=>{if(!validate())return;$('export').disabled=true;const snapshot={...state,lengths:[...state.lengths]},lines=['scenario,length_nm,curvature_nm-1,strain_percent,selected_peak_cm-1,selected_FWHM_cm-1,NRMSE_percent,R2,fit_lo,fit_hi,direct_peak,direct_FWHM,fit_peak,fit_FWHM,measure,shift_law,regime,Gplus_cm-1,Gminus_cm-1,Gplus_FWHM,Gminus_FWHM,separation_cm-1,shift_convention,component_height_ratio,total_peak_ratio,ratio_status'];for(const L of snapshot.lengths){await new Promise(r=>setTimeout(r,0));const end=M.response(snapshot).qMax/(snapshot.mode==='common'?Math.max(...snapshot.lengths):L);for(const s of Object.keys(names))for(let i=0;i<=40;i++){if(i%4===0)await new Promise(r=>setTimeout(r,0));const k=end*i/40,r=M.calculate(k,L,snapshot,s);lines.push([s,L,k,M.strain(k,L),r.center,r.width,r.nrmse,r.r2,r.lo,r.hi,r.directCenter,r.directWidth,r.fitCenter,r.fitWidth,r.split?'components':snapshot.measure,snapshot.law,r.split?'split':'single',r.plusCenter,r.minusCenter,r.plusFWHM,r.minusFWHM,r.separation,'Gplus_Telg_diameter_Gminus_decommoned_strain',r.weight,r.actualRatio,r.matched?'matched':'reference'].join(','));}}download('raman-strain.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');$('export').disabled=false;$('export-status').textContent='已导出应变曲线';};
+$('snapshot').onclick=()=>download('raman-model-v3.json',JSON.stringify({model:'diameter-plus-strain',state,geometry:{strain_percent:M.strain(state.k,state.L),equivalent_diameter_nm:state.k?2/state.k:null},raman_in_range:!exceedsRange(),results:exceedsRange()?[]:Object.keys(names).map(s=>M.calculate(state.k,state.L,state,s)),shiftConvention:'Gplus_Telg_diameter_Gminus_decommoned_strain',shiftLaw:M.response(state),parameters:M.parameters,bulkCenter:M.bulkCenter,assumptions:'Lorentzian branch heights G+=1 and calibrated G- (reference weight 0.3), G+ FWHM 12 and G- EPC-only FWHM 79/d, fixed-span arc strain.'},null,2),'application/json');
+$('svgexport').onclick=async()=>{const button=$('svgexport');button.disabled=true;try{await trends();if(!curves.length)return;const svg=el('svg',{xmlns:NS,width:1000,height:430,viewBox:'0 0 1000 430'});svg.append(el('rect',{width:1000,height:430,fill:'white'}),el('style',{},'text{font:13px sans-serif;fill:#19323a}.grid{stroke:#ddd}.curve{fill:none;stroke-width:2.5}'),el('text',{x:20,y:25},names[state.scenario]+' · '+state.law+' · '+state.measure+' · '+state.window));['peak-chart','width-chart'].forEach((id,i)=>{const c=$(id).cloneNode(true);c.setAttribute('x',i*500);c.setAttribute('y',60);c.setAttribute('width',490);c.setAttribute('height',300);svg.append(c);});state.lengths.forEach((L,i)=>svg.append(el('text',{x:20+i*150,y:390,style:'fill:'+palette[i]},L+' nm')));svg.append(el('text',{x:20,y:419},'单峰区：实线；双峰区：长虚线 G⁺、短虚线 G⁻'));download('raman-v2.svg',new XMLSerializer().serializeToString(svg),'image/svg+xml');}finally{button.disabled=false;}};
 $('window').disabled=state.measure==='formula';update();let timer,lastWidth=document.querySelector('.workspace').getBoundingClientRect().width;new ResizeObserver(entries=>{const width=entries[0].contentRect.width;if(Math.abs(width-lastWidth)<1)return;lastWidth=width;clearTimeout(timer);timer=setTimeout(()=>{drawBend();draw();current();},150);}).observe(document.querySelector('.workspace'));
+})();
+</script><script>
+(() => {
+    const byId = id => document.getElementById(id);
+    const number = byId('cnt-d'), slider = byId('cnt-slider');
+    const type = byId('cnt-type'), min = 0.95, max = 2.62;
+    function renderTube() {
+        const d = number.valueAsNumber;
+        const gap = (type.value === 'metal' ? 79.5 : 47.7) / d**2;
+        const perimeter = Math.PI*d, curvature = 2/d;
+        const valid = d > 0 && [gap, perimeter, curvature].every(Number.isFinite);
+        byId('cnt-gap').textContent = valid ? gap.toFixed(2) : '—';
+        byId('cnt-perimeter').textContent = valid ? perimeter.toFixed(3) : '—';
+        byId('cnt-curvature').textContent = valid ? curvature.toFixed(3) : '—';
+        byId('cnt-peaks').textContent = valid ? '预测峰位　G⁺ ≈ 1591.00 cm⁻¹　·　G⁻ ≈ '+(1591-gap).toFixed(2)+' cm⁻¹' : '管径待输入';
+        byId('cnt-message').textContent = !valid ? '请输入正的有限管径。' :
+            d < min || d > max ? '超出文献实测范围（0.95–2.62 nm），峰位与间距为外推值。' : '';
+        if (valid) {
+            slider.min = Math.min(min,d);
+            slider.max = Math.max(max,d);
+            slider.value = d;
+            byId('cnt-low').textContent = slider.min+' nm';
+            byId('cnt-high').textContent = slider.max+' nm';
+        }
+    }
+    slider.oninput = () => { number.value = slider.value; renderTube(); };
+    number.oninput = type.onchange = renderTube;
 })();
 </script></body></html>
