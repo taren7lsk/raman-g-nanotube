@@ -22,7 +22,7 @@ output{display:block;color:var(--accent);font-size:22px;font-weight:600;font-var
 <label for="slider">弯曲曲率 <output id="curvature-value" for="slider">0.00000 nm⁻¹</output></label>
 <input id="slider" type="range" min="0" max="1000" step="0.1" value="0" aria-label="调节曲率">
 <div class="range-label"><span>平面 0</span><span id="limit"></span></div>
-<label for="tube-diameter">等曲率管径 d / nm（κ = 2/d）</label><input id="tube-diameter" type="number" min="0" step="any" placeholder="例如 50">
+<label for="tube-diameter">等曲率管径 d / nm（κ = 2/d）</label><input id="tube-diameter" type="number" step="0.1" placeholder="例如 50">
 <p class="hint">固定跨度圆弧，锯齿方向应变 0–20%，扶手椅方向 0–18%。</p><p id="error" role="alert"></p>
 <button type="button" class="primary" id="export-spectrum">导出当前谱线数据（CSV）</button>
 <details class="precision"><summary>精确输入数值</summary><label for="length">长度 / nm</label><input id="length" type="number" min="0.1" max="3.14" step="0.01" value="1"><label for="curvature">曲率 / nm⁻¹</label><input id="curvature" type="number" min="0" step="0.0001" value="0"></details>
@@ -34,7 +34,7 @@ output{display:block;color:var(--accent);font-size:22px;font-weight:600;font-var
 <div class="divider"></div><h2>长度比较</h2><label for="lengths">比较长度（nm，用逗号分隔）</label><input id="lengths" value="1, 2, 3, 3.14"><button id="apply">更新比较</button><p id="list-error" role="alert"></p>
 <label for="mode">横轴范围</label><select id="mode"><option value="full">各长度延伸到所选晶向的应变上限</option><option value="common">所有长度的共同拉曼范围</option></select>
 </details><div class="divider"></div><p id="export-status" aria-live="polite" class="hint"></p>
-<details><summary>固定的拉曼参数</summary><p>G⁺：ω₊ = 1582 − 14.9/d² + 24.9/d；d = 2/κ，以 nm 计。平直极限为 1582 cm⁻¹。<br>G⁻：ω₋ = 1580 + (f₋ − f₊)/2，fⱼ = aⱼe + bⱼe²。<br>G⁺ 峰高为 1，G⁻ 分量峰高由总谱峰顶比 0.3 反算；目标不可达时以分量峰高比 0.3 绘制参考谱，G⁺ FWHM 为 12 cm⁻¹，G⁻ FWHM 取 (79/d + 12)/2 cm⁻¹（d 以 nm 计）。<br>表观参数由所选窗口内的零基线、等权重单峰数值拟合得到。</p></details></div></aside>
+<details><summary>固定的拉曼参数</summary><p>G⁺：ω₊ = 1582 − 14.9/d² + 24.9/d；d = 2/κ，以 nm 计。平直极限为 1582 cm⁻¹。<br>G⁻：ω₋ = 1580 + (f₋ − f₊)/2，fⱼ = aⱼe + bⱼe²。<br>G⁺ 峰高为 1，G⁻ 分量峰高由总谱峰顶比 0.3 反算；目标不可达时以分量峰高比 0.3 绘制参考谱，G⁺ FWHM 为 13 cm⁻¹，G⁻ FWHM 取 (79/d + 12)/2 cm⁻¹（d 以 nm 计）。<br>表观参数由所选窗口内的零基线、等权重单峰数值拟合得到。</p></details></div></aside>
 <section class="workspace"><section class="bending-view" aria-labelledby="bending-title">
 <div class="section-head"><h2 id="bending-title">片层形状与 G 峰</h2></div>
 <div class="bending-grid"><div><svg id="sheet-shape" role="img" aria-label="石墨烯六边形蜂窝片层的弯曲示意图"></svg><p id="shape-info" class="hint"></p></div><div><svg id="shape-spectrum" role="img" aria-label="当前G峰与同尺寸零应变谱对照"></svg><p id="shape-shift" class="hint" aria-live="polite"></p></div></div>
@@ -53,7 +53,7 @@ output{display:block;color:var(--accent);font-size:22px;font-weight:600;font-var
 <p>单洛伦兹拟合采用 A/[1+(2(ω−ωfit)/Γfit)²]，基线固定为零，各采样点等权。默认拟合范围为 700–1900 cm⁻¹，采样间隔为 1 cm⁻¹。ωfit 和 Γfit 分别为拟合峰位与拟合 FWHM；归一化均方根误差 NRMSE 以谱峰高度为归一化基准。拟合参数表征整段谱线的单峰近似，可与直接谱读数存在差异。</p>
 
 
-<p>理论参数来自 Kalosakas 等表 5、6，e 按百分数取值。原始频移的局部斜率为：锯齿方向 k₊ = −14.66 + 0.60e，k₋ = −35.40 + 0.024e；扶手椅方向 k₊ = −16.94 + 0.32e，k₋ = −35.86 + 0.78e（cm⁻¹/%）。G⁻ 使用上述应变频移扣除共同项后的低频分量。工具取锯齿方向 0–20%、扶手椅方向 0–18%。原文的零应变 GGA/PBE 频率为 1557 cm⁻¹；G⁻ 的零应变基准取 1580 cm⁻¹。G⁺ 单独按 Telg 等的半导体单壁管径经验式计算，两种关系的组合未经联合标定。G⁺ 半高全宽取 12 cm⁻¹。G⁻ 分量线宽取 (79/d + 12)/2 cm⁻¹。79/d 为 Lazzeri 等给出的近电中性金属管电子–声子耦合项，12 cm⁻¹ 为模型选取的半导体管代表线宽。等权平均是本工具的经验设定。κ = 0 时取平直极限 6 cm⁻¹。G⁺ 峰位取自半导体管，当前组合用于比较不同参数对谱形的影响。当加权总谱出现两个局部极大值时，分别报告 G⁺ 和 G⁻ 的峰位与分量全宽。</p><ol><li><a href="https://doi.org/10.1021/nn2044356">Telg 等，半导体单壁管 G⁺ 的管径关系</a>。</li><li><a href="https://doi.org/10.3390/ma15010067">Kalosakas 等，式（3）及表 5、6</a>。</li><li><a href="https://doi.org/10.1103/PhysRevB.79.205433" target="_blank" rel="noopener">Mohiuddin et al., PRB 79, 205433 (2009)</a>：单轴应变下的 G 峰分裂。</li>
+<p>理论参数来自 Kalosakas 等表 5、6，e 按百分数取值。原始频移的局部斜率为：锯齿方向 k₊ = −14.66 + 0.60e，k₋ = −35.40 + 0.024e；扶手椅方向 k₊ = −16.94 + 0.32e，k₋ = −35.86 + 0.78e（cm⁻¹/%）。G⁻ 使用上述应变频移扣除共同项后的低频分量。工具取锯齿方向 0–20%、扶手椅方向 0–18%。原文的零应变 GGA/PBE 频率为 1557 cm⁻¹；G⁻ 的零应变基准取 1580 cm⁻¹。G⁺ 单独按 Telg 等的半导体单壁管径经验式计算，两种关系的组合未经联合标定。G⁺ 半高全宽取 13 cm⁻¹。G⁻ 分量线宽取 (79/d + 12)/2 cm⁻¹。79/d 为 Lazzeri 等给出的近电中性金属管电子–声子耦合项，12 cm⁻¹ 为模型选取的半导体管代表线宽。等权平均是本工具的经验设定。κ = 0 时取平直极限 6 cm⁻¹。G⁺ 峰位取自半导体管，当前组合用于比较不同参数对谱形的影响。当加权总谱出现两个局部极大值时，分别报告 G⁺ 和 G⁻ 的峰位与分量全宽。</p><ol><li><a href="https://doi.org/10.1021/nn2044356">Telg 等，半导体单壁管 G⁺ 的管径关系</a>。</li><li><a href="https://doi.org/10.3390/ma15010067">Kalosakas 等，式（3）及表 5、6</a>。</li><li><a href="https://doi.org/10.1103/PhysRevB.79.205433" target="_blank" rel="noopener">Mohiuddin et al., PRB 79, 205433 (2009)</a>：单轴应变下的 G 峰分裂。</li>
 <li>Jorio 等测量了 62 根孤立单壁碳纳米管，约 90% 的管子满足 0.1 &lt; I(G⁻)/I(G⁺) &lt; 0.3。本模型取该区间的上限 0.3 作为叠加总谱的目标峰顶比。<a href="https://doi.org/10.1103/PhysRevB.65.155412">G-band resonant Raman study of 62 isolated single-wall carbon nanotubes，Phys. Rev. B 65, 155412 (2002)</a>。</li><li><a href="https://www-g.eng.cam.ac.uk/nms/publications/pdf/Lazzeri_PRB2006.pdf#page=4">Lazzeri 等，金属单壁管的电子–声子耦合线宽</a>。</li></ol></details></section>
 <section id="tube-results" hidden aria-labelledby="cnt-heading">
 <div class="bending-view"><h2 id="cnt-heading">单壁碳纳米管 · G 峰间距</h2>
@@ -66,7 +66,7 @@ output{display:block;color:var(--accent);font-size:22px;font-weight:600;font-var
 <p>P = πd，κ = 2/d。峰间距 Δω = C/d²，G⁺ ≈ 1591 cm⁻¹，G⁻ ≈ 1591 − Δω。管径 d 以 nm 计。半导体管 C = 47.7，金属管 C = 79.5，单位均为 cm⁻¹·nm²。</p>
 <p>Jorio 等测量了 62 根孤立单壁碳纳米管，管径为 0.95–2.62 nm。这里按实验拟合关系估算分量中心间距。<a href="https://doi.org/10.1103/PhysRevB.65.155412">原始论文</a></p>
 </details></div></section></main><footer>· 模型计算，非实验标定 ·</footer><script>(function(root){'use strict';
-const P={center:1580, epcCoefficient:79, semiconductorMinusFWHM:12, plusFWHM:12, targetPeakRatio:0.3, referenceWeight:0.3};
+const P={center:1580, epcCoefficient:79, semiconductorMinusFWHM:12, plusFWHM:13, targetPeakRatio:0.3, referenceWeight:0.3};
 const bulkCenter=P.center, QMAX=.48335979345283453, cache=new Map();
 const defaults={window:'full',measure:'direct',law:'zigzag'};
 function remember(map,key,value,limit){if(map.size>=limit)map.delete(map.keys().next().value);map.set(key,value);return value;}
@@ -308,7 +308,11 @@ function drawComponentSpectra(r) {
             'text-anchor': close ? anchor : 'middle', 'font-weight': 'bold'}, label));
     }
 }
-function syncControls(){$('length-slider').value=state.L;$('length-value').textContent=fmt(state.L,2)+' nm';$('curvature-value').textContent=fmt(state.k,5)+' nm⁻¹';$('slider').setAttribute('aria-valuetext',fmt(state.k,5)+' nm⁻¹');document.querySelectorAll('[data-length]').forEach(b=>b.classList.toggle('active',+b.dataset.length===state.L));$('length').value=state.L;$('curvature').value=Number(state.k.toPrecision(12));$('slider').value=1000*state.k/curvatureScale();$('limit').textContent=M.response(state).limit+'%：'+fmt(curvatureScale(),5)+' nm⁻¹';$('tube-diameter').placeholder=state.k?'输入管径':'∞（平直）';$('tube-diameter').value=state.k?Number((2/state.k).toPrecision(12)):'';$('lengths').value=state.lengths.join(', ');$('mode').value=state.mode;}
+function syncControls(){$('length-slider').value=state.L;$('length-value').textContent=fmt(state.L,2)+' nm';$('curvature-value').textContent=fmt(state.k,5)+' nm⁻¹';$('slider').setAttribute('aria-valuetext',fmt(state.k,5)+' nm⁻¹');document.querySelectorAll('[data-length]').forEach(b=>b.classList.toggle('active',+b.dataset.length===state.L));$('length').value=state.L;$('curvature').value=Number(state.k.toPrecision(12));$('slider').value=1000*state.k/curvatureScale();$('limit').textContent=M.response(state).limit+'%：'+fmt(curvatureScale(),5)+' nm⁻¹';$('tube-diameter').placeholder=state.k?'输入管径':'∞（平直）';const diameterInput = $('tube-diameter');
+const diameterText = state.k ? String(Number((2 / state.k).toPrecision(12))) : '';
+// Anchor native 0.1 nm steps at the displayed diameter, including off-grid values.
+diameterInput.defaultValue = diameterText;
+diameterInput.value = diameterText;$('lengths').value=state.lengths.join(', ');$('mode').value=state.mode;}
 function sync(){syncControls();drawBend();}
 function current(){
 const outside = exceedsRange();
