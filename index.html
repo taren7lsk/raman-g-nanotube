@@ -7,13 +7,7 @@ output{display:block;color:var(--accent);font-size:22px;font-weight:600;font-var
 </style></head>
 <body><header><span class="eyebrow">CARBON · RAMAN LAB</span><h1>从片层弯曲，到 G 峰变化</h1></header>
 <main><aside><h2>参数设置</h2>
-<div id="tube-controls" hidden>
-<label for="cnt-type">管型</label><select id="cnt-type"><option value="semi">半导体管</option><option value="metal">金属管</option></select>
-<label for="cnt-d">管径 d / nm</label><input type="number" id="cnt-d" min="0" step="any" value="1.50">
-<input type="range" id="cnt-slider" aria-label="调节碳纳米管直径" min="0.95" max="2.62" step="0.01" value="1.50">
-<div class="range-label"><span id="cnt-low">0.95 nm</span><span id="cnt-high">2.62 nm</span></div>
-<p id="cnt-message" role="status" class="hint"></p>
-</div><div id="span-controls">
+<div id="span-controls">
 <label for="law">G⁻ 晶向模型</label><select id="law"><option value="average">晶向平均（0°–30°）</option><option value="zigzag">锯齿方向（n,0）</option><option value="armchair">扶手椅方向（n,n）</option></select>
 <label for="length-slider">片层长度 <output id="length-value" for="length-slider">1.0 nm</output></label>
 <input id="length-slider" type="range" min="0.1" max="3.14" step="0.01" value="1" aria-label="片层长度滑块">
@@ -56,17 +50,7 @@ output{display:block;color:var(--accent);font-size:22px;font-weight:600;font-var
 <p>G⁻ 的晶向平均采用 Cheng 等图 4(b) 的读图值。假设面内晶向均匀分布，0°、10°、20°、30° 按 1∶2∶2∶1 加权。0–5%、5–10%、10–20% 三段的平均斜率分别为 G⁻（−32.78、−37.49、−29.02）和 G⁺（−16.24、−10.85、−9.02）cm⁻¹/%。对累计频移在 0–20% 内连续等权拟合，得到 f₋ ≈ −35.92363e + 0.187331e²，f₊ ≈ −16.24340e + 0.265742e²。两支频移的均值作为静水应变共同项扣除，ω₋ = 1580 + (f₋ − f₊)/2。大应变下这一分解是近似。这里的 f₊ 只用于扣除共同项。</p>
 <p>单晶向对照沿用 Kalosakas 等表 5、6，e 按百分数取值。原始频移的局部斜率为：锯齿方向 k₊ = −14.66 + 0.60e，k₋ = −35.40 + 0.024e；扶手椅方向 k₊ = −16.94 + 0.32e，k₋ = −35.86 + 0.78e（cm⁻¹/%）。G⁻ 使用上述应变频移扣除共同项后的低频分量。工具取锯齿方向 0–20%、扶手椅方向 0–18%。原文的零应变 GGA/PBE 频率为 1557 cm⁻¹；G⁻ 的零应变基准取 1580 cm⁻¹。G⁺ 单独按半导体管与扶手椅金属管的管径关系加权，ω₊ ≈ 1582 − 17.93/d² + 26.37/d。2∶1 为假定权重，实际样品的组成与拉曼强度占比可能不同。两种峰位关系未经联合标定。G⁺ 半高全宽取 13 cm⁻¹。G⁻ 分量线宽取 (79/d + 12)/2 cm⁻¹。79/d 为 Lazzeri 等给出的近电中性金属管电子–声子耦合项，12 cm⁻¹ 为模型选取的半导体管代表线宽。等权平均是本工具的经验设定。κ = 0 时取平直极限 6 cm⁻¹。当前组合用于比较不同参数对谱形的影响。当加权总谱出现两个局部极大值时，分别报告 G⁺ 和 G⁻ 的峰位与分量全宽。</p><ol><li><a href="https://doi.org/10.1103/PhysRevB.83.115449">Cheng 等，图 4(b)，晶向平均与二次拟合由本工具计算</a>。</li><li><a href="https://doi.org/10.1103/PhysRevB.90.245422">扶手椅金属管的 G⁺ 管径关系</a>。</li><li><a href="https://doi.org/10.1021/nn2044356">Telg 等，半导体单壁管 G⁺ 的管径关系</a>。</li><li><a href="https://doi.org/10.3390/ma15010067">Kalosakas 等，式（3）及表 5、6</a>。</li><li><a href="https://doi.org/10.1103/PhysRevB.79.205433" target="_blank" rel="noopener">Mohiuddin et al., PRB 79, 205433 (2009)</a>：单轴应变下的 G 峰分裂。</li>
 <li>Jorio 等测量了 62 根孤立单壁碳纳米管，约 90% 的管子满足 0.1 &lt; I(G⁻)/I(G⁺) &lt; 0.3。本模型取该区间的上限 0.3 作为叠加总谱的目标峰顶比。<a href="https://doi.org/10.1103/PhysRevB.65.155412">G-band resonant Raman study of 62 isolated single-wall carbon nanotubes，Phys. Rev. B 65, 155412 (2002)</a>。</li><li><a href="https://www-g.eng.cam.ac.uk/nms/publications/pdf/Lazzeri_PRB2006.pdf#page=4">Lazzeri 等，金属单壁管的电子–声子耦合线宽</a>。</li></ol></details></section>
-<section id="tube-results" hidden aria-labelledby="cnt-heading">
-<div class="bending-view"><h2 id="cnt-heading">单壁碳纳米管 · G 峰间距</h2>
-<div class="metrics" aria-live="polite">
-<article><span>G⁺ − G⁻ 峰间距</span><strong id="cnt-gap">—</strong><small>cm⁻¹</small></article>
-<article><span>管壁周长</span><strong id="cnt-perimeter">—</strong><small>nm</small></article>
-<article><span>周向曲率</span><strong id="cnt-curvature">—</strong><small>nm⁻¹</small></article>
-</div><p id="cnt-peaks" class="status"></p>
-<details class="method"><summary>公式与实验范围</summary>
-<p>P = πd，κ = 2/d。峰间距 Δω = C/d²，G⁺ ≈ 1591 cm⁻¹，G⁻ ≈ 1591 − Δω。管径 d 以 nm 计。半导体管 C = 47.7，金属管 C = 79.5，单位均为 cm⁻¹·nm²。</p>
-<p>Jorio 等测量了 62 根孤立单壁碳纳米管，管径为 0.95–2.62 nm。这里按实验拟合关系估算分量中心间距。<a href="https://doi.org/10.1103/PhysRevB.65.155412">原始论文</a></p>
-</details></div></section></main><footer>· 模型计算，非实验标定 ·</footer><script>/*!
+</main><footer>· 模型计算，非实验标定 ·</footer><script>/*!
 
 JSZip v3.10.1 - A JavaScript class for generating and reading zip files
 <http://stuartk.com/jszip>
@@ -519,32 +503,5 @@ function spectrumWorkbook(data, summary, compact) {
 $('export-spectrum').onclick = exportCurrentSpectrum;
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 $('window').disabled=state.measure==='formula';update();let timer,lastWidth=document.querySelector('.workspace').getBoundingClientRect().width;new ResizeObserver(entries=>{const width=entries[0].contentRect.width;if(Math.abs(width-lastWidth)<1)return;lastWidth=width;clearTimeout(timer);timer=setTimeout(()=>{drawBend();draw();current();},150);}).observe(document.querySelector('.workspace'));
-})();
-</script><script>
-(() => {
-    const byId = id => document.getElementById(id);
-    const number = byId('cnt-d'), slider = byId('cnt-slider');
-    const type = byId('cnt-type'), min = 0.95, max = 2.62;
-    function renderTube() {
-        const d = number.valueAsNumber;
-        const gap = (type.value === 'metal' ? 79.5 : 47.7) / d**2;
-        const perimeter = Math.PI*d, curvature = 2/d;
-        const valid = d > 0 && [gap, perimeter, curvature].every(Number.isFinite);
-        byId('cnt-gap').textContent = valid ? gap.toFixed(2) : '—';
-        byId('cnt-perimeter').textContent = valid ? perimeter.toFixed(3) : '—';
-        byId('cnt-curvature').textContent = valid ? curvature.toFixed(3) : '—';
-        byId('cnt-peaks').textContent = valid ? '预测峰位　G⁺ ≈ 1591.00 cm⁻¹　·　G⁻ ≈ '+(1591-gap).toFixed(2)+' cm⁻¹' : '管径待输入';
-        byId('cnt-message').textContent = !valid ? '请输入正的有限管径。' :
-            d < min || d > max ? '超出文献实测范围（0.95–2.62 nm），峰位与间距为外推值。' : '';
-        if (valid) {
-            slider.min = Math.min(min,d);
-            slider.max = Math.max(max,d);
-            slider.value = d;
-            byId('cnt-low').textContent = slider.min+' nm';
-            byId('cnt-high').textContent = slider.max+' nm';
-        }
-    }
-    slider.oninput = () => { number.value = slider.value; renderTube(); };
-    number.oninput = type.onchange = renderTube;
 })();
 </script></body></html>
